@@ -1,0 +1,67 @@
+name: Build Noon Bangladesh APKs
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app:
+          - name: customer
+            title: Noon BD Customer
+            pkg: com.noonbd.customer
+            dir: customer-app
+          - name: admin
+            title: Noon BD Admin
+            pkg: com.noonbd.admin
+            dir: admin-app
+          - name: rider
+            title: Noon BD Rider
+            pkg: com.noonbd.rider
+            dir: rider-app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build Capacitor APK for ${{ matrix.app.name }}
+        run: |
+          WORKDIR="$RUNNER_TEMP/build-${{ matrix.app.name }}"
+          mkdir -p "$WORKDIR/www"
+          cp -r "${{ matrix.app.dir }}/." "$WORKDIR/www/"
+          cd "$WORKDIR"
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "${{ matrix.app.title }}" "${{ matrix.app.pkg }}" --web-dir www
+          npx cap add android
+          npx cap copy android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          mkdir -p "$RUNNER_TEMP/apks"
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/apks/noon-${{ matrix.app.name }}.apk"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: noon-${{ matrix.app.name }}-apk
+          path: ${{ runner.temp }}/apks/noon-${{ matrix.app.name }}.apk
