@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noon Bangladesh</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #FFFDF5; color: #141414; padding-bottom: 30px; }
+    header { background: #FFD400; padding: 14px 16px; font-weight: 800; font-size: 1.15rem; }
+    .tabs { display: flex; gap: 6px; margin-top: 10px; }
+    .tabs button { flex: 1; padding: 8px; border-radius: 999px; border: 1px solid #141414; background: #fff; font-weight: 700; cursor: pointer; margin: 0; }
+    .tabs button.active { background: #141414; color: #FFD400; }
+    .box { max-width: 520px; margin: 14px auto; background: #fff; border: 1px solid #e5deb5; border-radius: 12px; padding: 16px; }
+    input, select, button { width: 100%; padding: 10px; margin-top: 8px; border-radius: 8px; border: 1px solid #ccc; font-size: 1rem; box-sizing: border-box; }
+    button { background: #FFD400; border: 1px solid #141414; font-weight: 700; cursor: pointer; }
+    .hidden { display: none; }
+    .status { margin-top: 10px; font-weight: 600; color: #15803d; }
+    .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .cat-btn.active { background: #141414; color: #FFD400; }
+    .prod, .ord { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid #eee; padding: 10px 0; }
+    .prod button, .ord button { width: auto; margin: 0; padding: 7px 10px; font-size: 0.85rem; }
+    .receipt { background: #FFFDF5; border: 1px dashed #141414; border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Noon Bangladesh | নুন বাংলাদেশ</div>
+    <div class="tabs">
+      <button id="tab-customer" class="active" onclick="switchRole('customer')">Customer</button>
+      <button id="tab-rider" onclick="switchRole('rider')">Rider</button>
+      <button id="tab-admin" onclick="switchRole('admin')">Admin</button>
+    </div>
+  </header>
+
+  <div id="view-customer">
+    <div class="box">
+      <h3>সাইন-আপ / লগইন</h3>
+      <input type="text" id="nameInput" placeholder="আপনার নাম" />
+      <select id="typeInput" onchange="toggleType()">
+        <option value="phone">মোবাইল নম্বর (যেকোনো দেশ)</option>
+        <option value="email">জিমেইল / ইমেইল</option>
+      </select>
+      <div id="phoneRow">
+        <select id="ccInput">
+          <option value="+880">বাংলাদেশ (+880)</option>
+          <option value="+971">UAE (+971)</option>
+          <option value="+966">Saudi Arabia (+966)</option>
+          <option value="+1">USA/Canada (+1)</option>
+          <option value="+44">UK (+44)</option>
+        </select>
+        <input type="tel" id="phoneInput" placeholder="1712345678" />
+      </div>
+      <input type="email" id="emailInput" class="hidden" placeholder="example@gmail.com" />
+      <button onclick="loginUser()">এগিয়ে যান</button>
+      <div class="status" id="statusMsg"></div>
+    </div>
+
+    <div class="box">
+      <h3>২৪/৭ ক্যাটাগরি</h3>
+      <div class="cats" id="catBtns"></div>
+      <h3 style="margin-top:16px;">পণ্যসমূহ</h3>
+      <div id="prodList"></div>
+      <div class="status" id="cartMsg">কার্টে আইটেম: 0 | মোট: ৳0</div>
+    </div>
+
+    <div class="box">
+      <h3>ডেলিভারি ঠিকানা, প্রি-অর্ডার ও পেমেন্ট</h3>
+      <input type="text" id="addrInput" placeholder="এলাকা / পূর্ণ ঠিকানা" />
+      <input type="text" id="bldgInput" placeholder="বিল্ডিং নাম/নম্বর" />
+      <input type="text" id="floorInput" placeholder="ফ্লোর নম্বর" />
+      <input type="text" id="roomInput" placeholder="রুম / ফ্ল্যাট নম্বর" />
+      <select id="orderMode" onchange="toggleSchedule()">
+        <option value="instant">এখনই ডেলিভারি (24/7)</option>
+        <option value="preorder">প্রি-অর্ডার (শিডিউল)</option>
+      </select>
+      <input type="datetime-local" id="schedInput" class="hidden" />
+      <select id="payInput">
+        <option value="bkash">bKash</option>
+        <option value="nagad">Nagad</option>
+        <option value="rocket">Rocket</option>
+        <option value="card">Card</option>
+        <option value="cod">Cash on Delivery (COD)</option>
+      </select>
+      <button onclick="submitOrder()">অর্ডার দিন</button>
+      <div class="status" id="orderMsg"></div>
+      <div class="receipt hidden" id="receiptBox"></div>
+    </div>
+
+    <div class="box">
+      <h3>আমার অর্ডার স্ট্যাটাস</h3>
+      <div id="custOrderList">কোনো অর্ডার নেই</div>
+    </div>
+  </div>
+
+  <div id="view-rider" class="hidden">
+    <div class="box">
+      <h3>Rider App — ডেলিভারি তালিকা</h3>
+      <div id="riderOrderList">কোনো ডেলিভারি নেই</div>
+    </div>
+  </div>
+
+  <div id="view-admin" class="hidden">
+    <div class="box">
+      <h3>Admin App — নতুন পণ্য যুক্ত করুন</h3>
+      <input type="text" id="newName" placeholder="পণ্যের নাম" />
+      <select id="newCat">
+        <option value="grocery">গ্রোসারি</option>
+        <option value="veg">সবজি</option>
+        <option value="elec">ইলেকট্রিক্যাল</option>
+        <option value="med">মেডিসিন</option>
+      </select>
+      <input type="number" id="newPrice" placeholder="দাম (৳)" />
+      <button onclick="addProduct()">পণ্য যুক্ত করুন</button>
+    </div>
+    <div class="box">
+      <h3>Admin App — সব অর্ডার কন্ট্রোল</h3>
+      <div id="adminOrderList">কোনো অর্ডার নেই</div>
+    </div>
+  </div>
+
+  <script>
+    const categories = [
+      { id: 'all', label: 'সব' },
+      { id: 'grocery', label: 'গ্রোসারি' },
+      { id: 'veg', label: 'সবজি' },
+      { id: 'elec', label: 'ইলেকট্রিক্যাল' },
+      { id: 'med', label: 'মেডিসিন' }
+    ];
+    let products = JSON.parse(localStorage.getItem('nb_products') || 'null') || [
+      { id: 1, cat: 'grocery', name: 'চাল ৫ কেজি', price: 360 },
+      { id: 2, cat: 'veg', name: 'আলু ১ কেজি', price: 55 },
+      { id: 3, cat: 'elec', name: 'LED বাল্ব', price: 140 },
+      { id: 4, cat: 'med', name: 'ওরস্যালাইন ১০ পিস', price: 60 }
+    ];
+    let activeCat = 'all';
+    let cartCount = 0;
+    let cartTotal = 0;
+    let orders = JSON.parse(localStorage.getItem('nb_orders') || '[]');
+
+    function switchRole(role) {
+      ['customer', 'rider', 'admin'].forEach(r => {
+        document.getElementById('tab-' + r).classList.toggle('active', r === role);
+        document.getElementById('view-' + r).classList.toggle('hidden', r !== role);
+      });
+      renderAllOrders();
+    }
+    function toggleType() {
+      const isEmail = document.getElementById('typeInput').value === 'email';
+      document.getElementById('phoneRow').classList.toggle('hidden', isEmail);
+      document.getElementById('emailInput').classList.toggle('hidden', !isEmail);
+    }
+    function loginUser() {
+      const name = document.getElementById('nameInput').value.trim() || 'User';
+      const isEmail = document.getElementById('typeInput').value === 'email';
+      const contact = isEmail
+        ? document.getElementById('emailInput').value.trim()
+        : document.getElementById('ccInput').value + document.getElementById('phoneInput').value.trim().replace(/^0+/, '');
+      if (!contact) {
+        document.getElementById('statusMsg').textContent = 'মোবাইল বা জিমেইল দিন';
+        return;
+      }
+      localStorage.setItem('nb_user', JSON.stringify({ name, contact }));
+      document.getElementById('statusMsg').textContent = `লগইন সম্পন্ন: ${name} (${contact})`;
+    }
+    function renderCats() {
+      document.getElementById('catBtns').innerHTML = categories.map(c =>
+        `<button class="cat-btn ${activeCat === c.id ? 'active' : ''}" onclick="setCat('${c.id}')">${c.label}</button>`
+      ).join('');
+    }
+    function setCat(id) {
+      activeCat = id;
+      renderCats();
+      renderProds();
+    }
+    function addCart(price) {
+      cartCount += 1;
+      cartTotal += price;
+      document.getElementById('cartMsg').textContent = `কার্টে আইটেম: ${cartCount} | মোট: ৳${cartTotal}`;
+    }
+    function renderProds() {
+      const list = activeCat === 'all' ? products : products.filter(p => p.cat === activeCat);
+      document.getElementById('prodList').innerHTML = list.map(p =>
+        `<div class="prod"><div><strong>${p.name}</strong><div>৳${p.price}</div></div><button onclick="addCart(${p.price})">+ কার্ট</button></div>`
+      ).join('');
+    }
+    function addProduct() {
+      const name = document.getElementById('newName').value.trim();
+      const cat = document.getElementById('newCat').value;
+      const price = Number(document.getElementById('newPrice').value);
+      if (!name || !price) return;
+      products.unshift({ id: Date.now(), cat, name, price });
+      localStorage.setItem('nb_products', JSON.stringify(products));
+      document.getElementById('newName').value = '';
+      document.getElementById('newPrice').value = '';
+      renderProds();
+    }
+    function toggleSchedule() {
+      const isPre = document.getElementById('orderMode').value === 'preorder';
+      document.getElementById('schedInput').classList.toggle('hidden', !isPre);
+    }
+    function submitOrder() {
+      const addr = document.getElementById('addrInput').value.trim();
+      if (!addr || cartCount === 0) {
+        document.getElementById('orderMsg').textContent = 'কার্টে পণ্য ও ডেলিভারি ঠিকানা দিন';
+        return;
+      }
+      const order = {
+        id: 'NB-' + Date.now().toString().slice(-6),
+        addr,
+        bldg: document.getElementById('bldgInput').value.trim(),
+        floor: document.getElementById('floorInput').value.trim(),
+        room: document.getElementById('roomInput').value.trim(),
+        mode: document.getElementById('orderMode').value,
+        sched: document.getElementById('schedInput').value,
+        pay: document.getElementById('payInput').value.toUpperCase(),
+        total: cartTotal,
+        status: 'pending'
+      };
+      orders.unshift(order);
+      localStorage.setItem('nb_orders', JSON.stringify(orders));
+      cartCount = 0;
+      cartTotal = 0;
+      document.getElementById('cartMsg').textContent = 'কার্টে আইটেম: 0 | মোট: ৳0';
+      document.getElementById('orderMsg').textContent = `অর্ডার সম্পন্ন (${order.id})`;
+      const rBox = document.getElementById('receiptBox');
+      rBox.classList.remove('hidden');
+      rBox.innerHTML = `<strong>রিসিট: ${order.id}</strong><br>ঠিকানা: ${order.addr}<br>পেমেন্ট: ${order.pay} | মোট: ৳${order.total}`;
+      renderAllOrders();
+    }
+    function changeStatus(id, st) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = st;
+      localStorage.setItem('nb_orders', JSON.stringify(orders));
+      renderAllOrders();
+    }
+    function renderAllOrders() {
+      if (!orders.length) return;
+      document.getElementById('custOrderList').innerHTML = orders.map(o =>
+        `<div class="ord"><div><strong>${o.id}</strong> (${o.pay})<br>${o.addr} | ৳${o.total}</div><strong>${o.status}</strong></div>`
+      ).join('');
+      document.getElementById('riderOrderList').innerHTML = orders.map(o =>
+        `<div class="ord"><div><strong>${o.id}</strong><br>${o.addr} ${o.floor ? 'ফ্লোর:' + o.floor : ''} ${o.room ? 'রুম:' + o.room : ''}</div><button onclick="changeStatus('${o.id}','delivered')">Delivered</button></div>`
+      ).join('');
+      document.getElementById('adminOrderList').innerHTML = orders.map(o =>
+        `<div class="ord"><div><strong>${o.id}</strong> - ৳${o.total}<br>${o.status}</div><button onclick="changeStatus('${o.id}','confirmed')">Confirm</button></div>`
+      ).join('');
+    }
+    renderCats();
+    renderProds();
+    renderAllOrders();
+  </script>
+</body>
+</html>
