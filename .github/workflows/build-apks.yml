@@ -10,6 +10,7 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         app:
           - name: customer
@@ -45,13 +46,22 @@ jobs:
 
       - name: Build Capacitor APK for ${{ matrix.app.name }}
         run: |
+          set -e
+          REPO_DIR="$PWD"
           WORKDIR="$RUNNER_TEMP/build-${{ matrix.app.name }}"
+          rm -rf "$WORKDIR"
           mkdir -p "$WORKDIR/www"
-          cp -r "${{ matrix.app.dir }}/." "$WORKDIR/www/"
+          cp -r "$REPO_DIR/${{ matrix.app.dir }}/." "$WORKDIR/www/"
           cd "$WORKDIR"
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "${{ matrix.app.title }}" "${{ matrix.app.pkg }}" --web-dir www
+          npm init -y >/dev/null 2>&1
+          npm install @capacitor/core @capacitor/cli @capacitor/android --no-audit --no-fund
+          cat <<CFG > capacitor.config.json
+          {
+            "appId": "${{ matrix.app.pkg }}",
+            "appName": "${{ matrix.app.title }}",
+            "webDir": "www"
+          }
+          CFG
           npx cap add android
           npx cap copy android
           cd android
