@@ -1,0 +1,39 @@
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: #ffd400;
+  color: #111111;
+}
+
+.hidden {
+  display: none;
+}
+
+.muted {
+  color: #555555;
+  font-size: 13px;
+}
+
+.order-item,
+.receipt-box {
+  background: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.small-btn {
+  padding: 6px 10px;
+  margin: 6px 4px 0 0;
+  border: none;
+  border-radius: 6px;
+  background: #111111;
+  color: #ffd400;
+  cursor: pointer;
+}
+
+.danger-btn {
+  background: #b00020;
+  color: #ffffff;
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Noon Bangladesh",
+  "short_name": "Noon BD",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFD400",
+  "theme_color": "#FFD400"
+}

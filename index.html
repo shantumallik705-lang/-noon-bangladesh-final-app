@@ -3,366 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Noon Bangladesh - 24/7 Store</title>
-  <style>
-    :root {
-      --yellow: #ffd400;
-      --yellow-dark: #e6be00;
-      --dark: #141414;
-      --muted: #555555;
-      --bg: #f6f6f6;
-      --card: #ffffff;
-      --border: #e3e3e3;
-      --green: #16803c;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--dark); }
-
-    /* Yellow Home Header */
-    header {
-      background: var(--yellow);
-      padding: 14px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      border-bottom: 1px solid var(--yellow-dark);
-    }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
-    .badge-247 { background: var(--dark); color: var(--yellow); font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700; }
-
-    .role-tabs { display: flex; gap: 6px; margin-top: 12px; }
-    .role-btn {
-      flex: 1; padding: 8px; border: 1px solid var(--dark); border-radius: 8px;
-      background: #fff; color: var(--dark); font-weight: 700; cursor: pointer;
-    }
-    .role-btn.active { background: var(--dark); color: var(--yellow); }
-
-    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-bottom: 12px;
-    }
-    h2, h3 { margin: 0 0 10px 0; }
-    .cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .cat-btn {
-      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: #fff; font-weight: 700; cursor: pointer; text-align: left;
-    }
-    .cat-btn.active { background: var(--yellow); border-color: var(--dark); }
-
-    .product {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid var(--border);
-    }
-    .product:last-child { border-bottom: none; }
-    .price { font-weight: 700; color: var(--green); }
-    .add-btn {
-      background: var(--yellow); border: 1px solid var(--dark);
-      padding: 6px 12px; border-radius: 8px; font-weight: 700; cursor: pointer;
-    }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    input, select {
-      width: 100%; padding: 9px; border: 1px solid var(--border);
-      border-radius: 8px; margin-bottom: 8px; font-size: 14px;
-    }
-    .primary-btn {
-      width: 100%; padding: 11px; border: none; border-radius: 10px;
-      background: var(--dark); color: var(--yellow); font-weight: 800; font-size: 15px; cursor: pointer;
-    }
-    .order-item {
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; margin-bottom: 8px; background: #fafafa;
-    }
-    .small-btn {
-      padding: 6px 10px; border-radius: 7px; border: 1px solid var(--dark);
-      background: var(--yellow); font-weight: 700; cursor: pointer; margin-top: 6px; margin-right: 6px;
-    }
-    .hidden { display: none; }
-    .muted { color: var(--muted); font-size: 13px; }
-  </style>
+  <title>Noon Bangladesh</title>
+  <link rel="stylesheet" href="styles.css" />
+<link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#FFD400">
 </head>
 <body>
   <header>
-    <div class="top-bar">
-      <div class="brand">Noon Bangladesh</div>
-      <span class="badge-247">24/7 খোলা</span>
-    </div>
-    <div class="role-tabs">
-      <button class="role-btn active" onclick="switchRole('customer', this)">Customer</button>
-      <button class="role-btn" onclick="switchRole('rider', this)">Rider</button>
-      <button class="role-btn" onclick="switchRole('admin', this)">Admin</button>
+    <h1>Noon Bangladesh</h1>
+    <div>
+      <button class="small-btn role-btn active" onclick="switchAppRole('customer', this)">Customer</button>
+      <button class="small-btn role-btn" onclick="switchAppRole('rider', this)">Rider</button>
+      <button class="small-btn role-btn" onclick="switchAppRole('admin', this)">Admin</button>
     </div>
   </header>
 
-  <div class="container">
-    <!-- CUSTOMER VIEW -->
-    <section id="view-customer">
-      <div class="card">
-        <h3>ক্যাটাগরি বেছে নিন (২৪/৭)</h3>
-        <div class="cats" id="category-list"></div>
-        <div id="product-list"></div>
-      </div>
+  <main id="view-customer">
+    <h2>পণ্যসমূহ</h2>
+    <div id="product-list"></div>
 
-      <div class="card">
-        <h3>কার্ট ও অর্ডার</h3>
-        <div id="cart-items" class="muted">কার্ট খালি আছে</div>
-        <p><strong>মোট টাকা:</strong> <span id="cart-total">৳0</span></p>
+    <h2>কার্ট (মোট: ৳<span id="cart-total">0</span>)</h2>
+    <div id="cart-items"></div>
 
-        <input type="text" id="cust-phone" placeholder="মোবাইল নম্বর (OTP ভেরিফিকেশনের জন্য)" />
-        <input type="text" id="otp-code" placeholder="OTP কোড দিন (ডেমো: 1234)" />
+    <h2>অর্ডার ফর্ম</h2>
+    <input id="cust-phone" type="text" placeholder="ফোন নম্বর" />
+    <input id="cust-address" type="text" placeholder="বাড়ি, ফ্লোর ও রুম ঠিকানা" />
+    <select id="order-type" onchange="togglePreorderSlot()">
+      <option value="Instant Delivery (24/7)">Instant Delivery (24/7)</option>
+      <option value="Pre-Order">Pre-Order</option>
+    </select>
+    <input id="preorder-slot" class="hidden" type="text" placeholder="প্রি-অর্ডার সময়" />
+    <select id="payment-method">
+      <option value="bKash">bKash</option>
+      <option value="Nagad">Nagad</option>
+      <option value="Rocket">Rocket</option>
+    </select>
+    <button class="small-btn" onclick="placeOrder()">অর্ডার করুন</button>
 
-        <div class="grid-3">
-          <input type="text" id="addr-building" placeholder="বিল্ডিং নাম/নম্বর" />
-          <input type="text" id="addr-floor" placeholder="ফ্লোর" />
-          <input type="text" id="addr-room" placeholder="রুম নম্বর" />
-        </div>
+    <h2>আমার অর্ডার</h2>
+    <div id="customer-orders"></div>
+  </main>
 
-        <select id="order-type">
-          <option value="Instant Delivery">ইনস্ট্যান্ট ডেলিভারি (২৪/৭)</option>
-          <option value="Pre-Order">প্রি-অর্ডার (নির্ধারিত সময়ে ডেলিভারি)</option>
-        </select>
+  <section id="view-rider" class="hidden">
+    <h2>রাইডার ড্যাশবোর্ড</h2>
+    <div id="rider-orders"></div>
+  </section>
 
-        <select id="payment-method">
-          <option value="bKash">bKash</option>
-          <option value="Nagad">Nagad</option>
-          <option value="Rocket">Rocket</option>
-        </select>
+  <section id="view-admin" class="hidden">
+    <h2>অ্যাডমিন প্যানেল</h2>
+    <input id="admin-pin" type="password" placeholder="পিন (2026)" />
+    <button class="small-btn" onclick="unlockAdmin()">আনলক</button>
+    <div id="admin-panel" class="hidden">
+      <h3>নতুন পণ্য যোগ</h3>
+      <select id="new-cat">
+        <option value="গ্রোসারি">গ্রোসারি</option>
+        <option value="ভেজিটেবল">ভেজিটেবল</option>
+        <option value="ইলেকট্রিক্যাল">ইলেকট্রিক্যাল</option>
+        <option value="মেডিকেল">মেডিকেল</option>
+      </select>
+      <input id="new-name" type="text" placeholder="পণ্যের নাম" />
+      <input id="new-price" type="number" placeholder="দাম" />
+      <button class="small-btn" onclick="addProduct()">যুক্ত করুন</button>
+      <h3>সব অর্ডার</h3>
+      <div id="admin-orders"></div>
+    </div>
+  </section>
 
-        <button class="primary-btn" onclick="placeOrder()">অর্ডার কনফার্ম করুন</button>
-      </div>
-
-      <div class="card">
-        <h3>আমার রিসিট ও অর্ডার স্ট্যাটাস</h3>
-        <div id="customer-orders"></div>
-      </div>
-    </section>
-
-    <!-- RIDER VIEW -->
-    <section id="view-rider" class="hidden">
-      <div class="card">
-        <h3>রাইডার ডেলিভারি প্যানেল</h3>
-        <p class="muted">অর্ডার গ্রহণ করে বিল্ডিং, ফ্লোর ও রুম অনুযায়ী ডেলিভারি সম্পন্ন করুন।</p>
-        <div id="rider-orders"></div>
-      </div>
-    </section>
-
-    <!-- ADMIN VIEW -->
-    <section id="view-admin" class="hidden">
-      <div class="card">
-        <h3>অ্যাডমিন কন্ট্রোল প্যানেল</h3>
-        <input type="password" id="admin-pin" placeholder="অ্যাডমিন পিন দিন (ডেমো: 2026)" />
-        <button class="small-btn" onclick="unlockAdmin()">লগইন / আনলক</button>
-        <div id="admin-panel" class="hidden">
-          <hr />
-          <h4>নতুন পণ্য যুক্ত করুন</h4>
-          <select id="new-cat">
-            <option value="গ্রোসারি">গ্রোসারি</option>
-            <option value="ভেজিটেবল">ভেজিটেবল</option>
-            <option value="ইলেকট্রিক্যাল">ইলেকট্রিক্যাল</option>
-            <option value="মেডিকেল">মেডিকেল</option>
-          </select>
-          <input type="text" id="new-name" placeholder="পণ্যের নাম" />
-          <input type="number" id="new-price" placeholder="দাম (টাকায়)" />
-          <button class="small-btn" onclick="addProduct()">পণ্য যোগ করুন</button>
-          <h4 style="margin-top:14px;">সব অর্ডার</h4>
-          <div id="admin-orders"></div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <script>
-    const DB_KEY = "noon_bd_app_v1";
-    const defaultData = {
-      products: [
-        { id: 1, cat: "গ্রোসারি", name: "মিনিকেট চাল (৫ কেজি)", price: 360 },
-        { id: 2, cat: "গ্রোসারি", name: "সয়াবিন তেল (২ লিটার)", price: 340 },
-        { id: 3, cat: "ভেজিটেবল", name: "তাজা আলু (১ কেজি)", price: 60 },
-        { id: 4, cat: "ভেজিটেবল", name: "টমেটো ও শসা কম্বো", price: 110 },
-        { id: 5, cat: "ইলেকট্রিক্যাল", name: "ফাস্ট চার্জার অ্যাডাপ্টার", price: 650 },
-        { id: 6, cat: "ইলেকট্রিক্যাল", name: "LED বাল্ব (১৫ ওয়াট)", price: 180 },
-        { id: 7, cat: "মেডিকেল", name: "ওরস্যালাইন বক্স (১০ পিস)", price: 60 },
-        { id: 8, cat: "মেডিকেল", name: "ফার্স্ট এইড ব্যান্ডেজ কিট", price: 250 }
-      ],
-      orders: []
-    };
-
-    let state = JSON.parse(localStorage.getItem(DB_KEY)) || defaultData;
-    let activeCat = "গ্রোসারি";
-    let cart = [];
-
-    function saveState() {
-      localStorage.setItem(DB_KEY, JSON.stringify(state));
-    }
-
-    function switchRole(role, btn) {
-      document.querySelectorAll(".role-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      ["customer", "rider", "admin"].forEach(r => {
-        document.getElementById("view-" + r).classList.toggle("hidden", r !== role);
-      });
-      renderAll();
-    }
-
-    function renderCategories() {
-      const cats = ["গ্রোসারি", "ভেজিটেবল", "ইলেকট্রিক্যাল", "মেডিকেল"];
-      const el = document.getElementById("category-list");
-      el.innerHTML = cats.map(c =>
-        `<button class="cat-btn ${c === activeCat ? "active" : ""}" onclick="selectCat('${c}')">${c}</button>`
-      ).join("");
-    }
-
-    function selectCat(c) {
-      activeCat = c;
-      renderCategories();
-      renderProducts();
-    }
-
-    function renderProducts() {
-      const list = state.products.filter(p => p.cat === activeCat);
-      document.getElementById("product-list").innerHTML = list.map(p => `
-        <div class="product">
-          <div>
-            <div><strong>${p.name}</strong></div>
-            <div class="price">৳${p.price}</div>
-          </div>
-          <button class="add-btn" onclick="addToCart(${p.id})">+ যোগ করুন</button>
-        </div>
-      `).join("");
-    }
-
-    function addToCart(id) {
-      const item = state.products.find(p => p.id === id);
-      const found = cart.find(c => c.id === id);
-      if (found) found.qty += 1;
-      else cart.push({ ...item, qty: 1 });
-      renderCart();
-    }
-
-    function renderCart() {
-      const el = document.getElementById("cart-items");
-      if (!cart.length) {
-        el.innerHTML = '<span class="muted">কার্ট খালি আছে</span>';
-        document.getElementById("cart-total").innerText = "৳0";
-        return;
-      }
-      el.innerHTML = cart.map(c => `<div>${c.name} × ${c.qty} = ৳${c.price * c.qty}</div>`).join("");
-      const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
-      document.getElementById("cart-total").innerText = "৳" + total;
-    }
-
-    function placeOrder() {
-      if (!cart.length) return alert("আগে কার্টে পণ্য যোগ করুন।");
-      const phone = document.getElementById("cust-phone").value.trim();
-      const otp = document.getElementById("otp-code").value.trim();
-      const building = document.getElementById("addr-building").value.trim();
-      const floor = document.getElementById("addr-floor").value.trim();
-      const room = document.getElementById("addr-room").value.trim();
-      const orderType = document.getElementById("order-type").value;
-      const payment = document.getElementById("payment-method").value;
-
-      if (!phone || !otp) return alert("মোবাইল নম্বর এবং OTP দিন।");
-      if (!building || !floor || !room) return alert("বিল্ডিং, ফ্লোর ও রুম নম্বর দিন।");
-
-      const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
-      const order = {
-        id: "NB-" + Math.floor(100000 + Math.random() * 900000),
-        time: new Date().toLocaleString("bn-BD"),
-        phone,
-        address: `বিল্ডিং: ${building}, ফ্লোর: ${floor}, রুম: ${room}`,
-        orderType,
-        payment,
-        items: [...cart],
-        total,
-        status: "Pending"
-      };
-
-      state.orders.unshift(order);
-      saveState();
-      cart = [];
-      renderCart();
-      renderOrders();
-      alert("অর্ডার সফলভাবে তৈরি হয়েছে! রিসিট আইডি: " + order.id);
-    }
-
-    function updateStatus(id, nextStatus) {
-      const target = state.orders.find(o => o.id === id);
-      if (target) {
-        target.status = nextStatus;
-        saveState();
-        renderOrders();
-      }
-    }
-
-    function unlockAdmin() {
-      const pin = document.getElementById("admin-pin").value.trim();
-      if (pin === "2026") {
-        document.getElementById("admin-panel").classList.remove("hidden");
-        renderOrders();
-      } else {
-        alert("ভুল অ্যাডমিন পিন। ডেমো পিন: 2026");
-      }
-    }
-
-    function addProduct() {
-      const cat = document.getElementById("new-cat").value;
-      const name = document.getElementById("new-name").value.trim();
-      const price = parseInt(document.getElementById("new-price").value, 10);
-      if (!name || !price) return alert("পণ্যের নাম ও সঠিক দাম দিন।");
-      state.products.push({ id: Date.now(), cat, name, price });
-      saveState();
-      document.getElementById("new-name").value = "";
-      document.getElementById("new-price").value = "";
-      if (activeCat === cat) renderProducts();
-      alert("নতুন পণ্য যুক্ত হয়েছে।");
-    }
-
-    function orderCardHtml(o, role) {
-      const itemsText = o.items.map(i => `${i.name} (${i.qty})`).join(", ");
-      let actions = "";
-      if (role === "rider") {
-        actions = `
-          <button class="small-btn" onclick="updateStatus('${o.id}', 'Picked by Rider')">পিকআপ</button>
-          <button class="small-btn" onclick="updateStatus('${o.id}', 'Delivered')">ডেলিভার্ড</button>
-        `;
-      } else if (role === "admin") {
-        actions = `
-          <button class="small-btn" onclick="updateStatus('${o.id}', 'Confirmed')">কনফার্ম</button>
-          <button class="small-btn" onclick="updateStatus('${o.id}', 'Delivered')">সম্পন্ন</button>
-        `;
-      }
-      return `
-        <div class="order-item">
-          <div><strong>রিসিট #${o.id}</strong> — <span>${o.status}</span></div>
-          <div class="muted">${o.time} | ${o.orderType} | পেমেন্ট: <strong>${o.payment}</strong></div>
-          <div>${o.address} (ফোন: ${o.phone})</div>
-          <div>পণ্য: ${itemsText}</div>
-          <div><strong>মোট: ৳${o.total}</strong></div>
-          ${actions}
-        </div>
-      `;
-    }
-
-    function renderOrders() {
-      const emptyMsg = '<span class="muted">এখনো কোনো অর্ডার নেই</span>';
-      document.getElementById("customer-orders").innerHTML =
-        state.orders.length ? state.orders.map(o => orderCardHtml(o, "customer")).join("") : emptyMsg;
-      document.getElementById("rider-orders").innerHTML =
-        state.orders.length ? state.orders.map(o => orderCardHtml(o, "rider")).join("") : emptyMsg;
-      document.getElementById("admin-orders").innerHTML =
-        state.orders.length ? state.orders.map(o => orderCardHtml(o, "admin")).join("") : emptyMsg;
-    }
-
-    function renderAll() {
-      renderCategories();
-      renderProducts();
-      renderCart();
-      renderOrders();
-    }
-
-    renderAll();
-  </script>
+  <script src="storage.js"></script>
+  <script src="products.js"></script>
+  <script src="cart.js"></script>
+  <script src="delivery.js"></script>
+  <script src="orderStatus.js"></script>
+  <script src="receipt.js"></script>
+  <script src="receiptView.js"></script>
+  <script src="receiptDisplay.js"></script>
+  <script src="receiptAction.js"></script>
+  <script src="summary.js"></script>
+  <script src="roleSwitch.js"></script>
+  <script src="placeOrder.js"></script>
+  <script src="rider.js"></script>
+  <script src="admin.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
